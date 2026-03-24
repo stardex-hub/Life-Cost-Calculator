@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Калькулятор стоимости жизни — узнай сколько стоит твоё время и оптимизируй бюджет">
+  <title>Life Cost Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="container">
+      <h1>💰 Life Cost Calculator</h1>
+      <p class="subtitle">Узнай реальную стоимость своего времени</p>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. Доход -->
+    <section class="card" id="income-section">
+      <div class="card-header">
+        <span class="card-icon">💼</span>
+        <h2>Доход</h2>
+      </div>
+      <div class="card-body">
+        <div class="input-group">
+          <label for="salary">Зарплата (после налогов), ₽/мес</label>
+          <input type="number" id="salary" placeholder="80 000" min="0" step="1000">
+        </div>
+        <div class="row-2">
+          <div class="input-group">
+            <label for="work-days">Рабочих дней в неделю</label>
+            <input type="number" id="work-days" value="5" min="1" max="7" step="1">
+          </div>
+          <div class="input-group">
+            <label for="work-hours">Часов в день</label>
+            <input type="number" id="work-hours" value="8" min="1" max="24" step="0.5">
+          </div>
+        </div>
+        <div class="computed-row">
+          <div class="computed-item">
+            <span class="computed-label">В день</span>
+            <span class="computed-value" id="income-per-day">—</span>
+          </div>
+          <div class="computed-item">
+            <span class="computed-label">В час</span>
+            <span class="computed-value" id="income-per-hour">—</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Доп. доход -->
+    <section class="card" id="extra-income-section">
+      <div class="card-header">
+        <span class="card-icon">🤑</span>
+        <h2>Дополнительный доход</h2>
+      </div>
+      <div class="card-body">
+        <div id="extra-income-list" class="dynamic-list"></div>
+        <button class="btn-add" id="add-extra-income">
+          <span class="btn-add-icon">+</span> Добавить источник
+        </button>
+        <div class="computed-row single">
+          <div class="computed-item">
+            <span class="computed-label">Итого доп. доход</span>
+            <span class="computed-value" id="extra-income-total">0 ₽</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Обязательные траты -->
+    <section class="card" id="expenses-section">
+      <div class="card-header">
+        <span class="card-icon">🧾</span>
+        <h2>Обязательные траты</h2>
+      </div>
+      <div class="card-body">
+        <div id="expenses-list" class="dynamic-list"></div>
+        <button class="btn-add" id="add-expense">
+          <span class="btn-add-icon">+</span> Добавить расход
+        </button>
+        <div class="computed-row single">
+          <div class="computed-item">
+            <span class="computed-label">Итого обяз. расходы / мес</span>
+            <span class="computed-value" id="expenses-total">0 ₽</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Бюджет: Еда и Развлечения -->
+    <section class="card" id="budget-section">
+      <div class="card-header">
+        <span class="card-icon">🍕</span>
+        <h2>Бюджет: Еда и Развлечения</h2>
+      </div>
+      <div class="card-body">
+        <div class="toggle-group">
+          <span class="toggle-label">Считать % от:</span>
+          <div class="toggle-switch">
+            <button class="toggle-btn active" data-base="income" id="toggle-income">Дохода</button>
+            <button class="toggle-btn" data-base="remainder" id="toggle-remainder">Остатка</button>
+          </div>
+        </div>
+        <div class="slider-group">
+          <label for="food-pct">🥗 Еда: <strong id="food-pct-val">30%</strong></label>
+          <input type="range" id="food-pct" min="0" max="100" value="30">
+          <div class="slider-result">= <span id="food-amount">—</span></div>
+        </div>
+        <div class="slider-group">
+          <label for="fun-pct">🎉 Развлечения: <strong id="fun-pct-val">10%</strong></label>
+          <input type="range" id="fun-pct" min="0" max="100" value="10">
+          <div class="slider-result">= <span id="fun-amount">—</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Накопления и цели -->
+    <section class="card" id="savings-section">
+      <div class="card-header">
+        <span class="card-icon">🎯</span>
+        <h2>Накопления и цели</h2>
+      </div>
+      <div class="card-body">
+        <div class="slider-group">
+          <label for="invest-pct">📈 На инвестиции: <strong id="invest-pct-val">10%</strong></label>
+          <input type="range" id="invest-pct" min="0" max="100" value="10">
+          <div class="slider-result">= <span id="invest-amount">—</span> / мес</div>
+        </div>
+        <hr class="divider">
+        <h3 class="mini-heading">Цели</h3>
+        <div id="goals-list" class="dynamic-list"></div>
+        <button class="btn-add" id="add-goal">
+          <span class="btn-add-icon">+</span> Добавить цель
+        </button>
+      </div>
+    </section>
+
+    <!-- 6. Калькулятор «Стоимость в часах жизни» -->
+    <section class="card" id="life-cost-section">
+      <div class="card-header">
+        <span class="card-icon">⏱️</span>
+        <h2>Стоимость в часах жизни</h2>
+      </div>
+      <div class="card-body">
+        <div class="input-group">
+          <label for="item-price">Цена покупки, ₽</label>
+          <input type="number" id="item-price" placeholder="50 000" min="0">
+        </div>
+        <div class="life-cost-result" id="life-cost-result">
+          <div class="life-cost-item">
+            <span class="life-cost-number" id="life-hours">—</span>
+            <span class="life-cost-label">рабочих часов</span>
+          </div>
+          <div class="life-cost-divider"></div>
+          <div class="life-cost-item">
+            <span class="life-cost-number" id="life-days">—</span>
+            <span class="life-cost-label">рабочих дней</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Сводка -->
+    <section class="card card-summary" id="summary-section">
+      <div class="card-header">
+        <span class="card-icon">📊</span>
+        <h2>Сводка</h2>
+      </div>
+      <div class="card-body">
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="summary-label">Общий доход / мес</span>
+            <span class="summary-value" id="sum-total-income">—</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Доход / день</span>
+            <span class="summary-value" id="sum-income-day">—</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Доход / час</span>
+            <span class="summary-value" id="sum-income-hour">—</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Обязательные расходы</span>
+            <span class="summary-value summary-expense" id="sum-expenses">—</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Еда</span>
+            <span class="summary-value summary-expense" id="sum-food">—</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Развлечения</span>
+            <span class="summary-value summary-expense" id="sum-fun">—</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Инвестиции</span>
+            <span class="summary-value summary-invest" id="sum-invest">—</span>
+          </div>
+          <div class="summary-item highlight">
+            <span class="summary-label">Свободный остаток</span>
+            <span class="summary-value" id="sum-free">—</span>
+          </div>
+        </div>
+        <div class="budget-bar-wrapper">
+          <div class="budget-bar">
+            <div class="bar-segment bar-expenses" id="bar-expenses" style="width:0%"></div>
+            <div class="bar-segment bar-food" id="bar-food" style="width:0%"></div>
+            <div class="bar-segment bar-fun" id="bar-fun" style="width:0%"></div>
+            <div class="bar-segment bar-invest" id="bar-invest" style="width:0%"></div>
+            <div class="bar-segment bar-free" id="bar-free" style="width:0%"></div>
+          </div>
+          <div class="bar-legend">
+            <span class="legend-item"><span class="dot dot-expenses"></span>Обяз.</span>
+            <span class="legend-item"><span class="dot dot-food"></span>Еда</span>
+            <span class="legend-item"><span class="dot dot-fun"></span>Развлеч.</span>
+            <span class="legend-item"><span class="dot dot-invest"></span>Инвест.</span>
+            <span class="legend-item"><span class="dot dot-free"></span>Свободно</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Экспорт -->
+    <section class="card" id="export-section">
+      <div class="card-body" style="text-align:center;">
+        <button class="btn-export" id="btn-export">
+          📋 Скопировать отчёт
+        </button>
+        <span class="export-toast" id="export-toast">Скопировано!</span>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p>Life Cost Calculator · 2026</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
